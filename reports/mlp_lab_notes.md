@@ -186,3 +186,42 @@ experiments in lab/queue.md, every score in reports/mlp_lab_log.csv. Plain words
 - These lists were chosen knowing which names became famous, so the finds are leads. Two overnight-only books
   now run in shadow (reports/shadow_versions.md); the fade and the hammer are reasons not to buy, which a book
   that only buys can use only by staying out.
+
+## 2026-11-28 (scheduled run): the last four experiments, nothing passed, and the lab is closed
+
+- What happened: the four experiments in lab/queue.md were run in order, one try each. All four were reverted
+  by the code. Nothing passed. The starting network ("v1 baseline") stays as it was, and its forward record goes
+  on unchanged. With the pattern-finder's run on 2026-11-23 this spends all five tries: the lab is now closed to
+  the old years, and from here new evidence comes only from the forward record.
+- Experiment 1, "v3 ridge on the four slow inputs": the network was replaced by a plain straight-line fit with
+  heavy shrinkage on four slow trend measures (6- and 12-month move, distance from the 200-day average, distance
+  from the one-year high). Growth odds against the live book 0.03 (needs 0.90). Rank IC -0.109 against the trend
+  score's +0.006: it ranked the stocks the wrong way round more often than not. Partial rank IC -0.057.
+  Verdict: revert (growth odds 0.03, below 0.5 in both halves, 0.00 without 2019; ranking no better than the
+  trend score's, also without one stock or one year).
+- Experiment 2, "v3 ridge on all 14 inputs": the network was replaced by a straight-line fit with light
+  shrinkage on the same 14 inputs, fitted on the same rows the network trains on. Growth odds 0.29. Rank IC
+  -0.045 against the trend score's +0.006. Partial rank IC +0.023. Verdict: revert (growth odds 0.29, halves
+  0.14 and 0.53, 0.10 without 2019; ranking no better than the trend score's).
+- Experiment 3, "v3 two hidden units": the same network with 2 hidden units instead of 16 (33 weights instead of
+  257). Growth odds 0.09. Rank IC -0.119 against the trend score's +0.006. Partial rank IC -0.082.
+  Verdict: revert (growth odds 0.09, halves 0.16 and 0.14, 0.01 without 2019; ranking no better than the trend
+  score's).
+- Experiment 4, "v3 blend 80% trend rank, 20% network rank": it ran because the starting network's partial rank IC
+  (+0.091) was above 0. The network was unchanged; the score handed to the tilt was 80% the trend ranking and 20%
+  the network's. Growth odds 0.02. Rank IC +0.016 against the trend score's +0.006, and that small ranking gain
+  held without any one stock or year. Partial rank IC +0.042. Verdict: revert, because its book grew more slowly
+  than the live book (26.9% a year against 28.5%; growth odds 0.02, halves 0.01 and 0.21, 0.00 without 2019).
+  A ranking gain of +0.01 is a fraction of a standard error over 71 months; it is not progress. I did not look
+  into why a score so close to the trend score grew more slowly: that would be designing from a verdict, and the
+  budget is spent anyway.
+- How the code was checked before each scored run: the gradient check and the lookahead check passed every time;
+  for the two straight-line fits, a scratch test outside the repository recovered planted coefficients, and the
+  forecast for a day was the same when every price after that day was removed. One false alarm in my own
+  test (it asked for a forecast at a date before the first one exists) was fixed in the test, not in the code.
+- Forward record: healthy. Rows for both lists on every US trading day since 2026-11-23 (11-23, 11-24, 11-25,
+  11-27; 11-26 was Thanksgiving), 10 stocks on the end-2014 list and 12 on the shipped list, all "v1 baseline".
+  Nothing is scored yet: the first forecast (2026-11-20) is 21 sessions old around 2026-12-21, so the first
+  monthly report comes in January. No verdict is possible before 252 sessions after the variant's own date, and
+  both reviewers expect years.
+- Nothing broken; no fix made.
