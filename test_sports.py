@@ -57,6 +57,31 @@ assert s.price_before(hist, start) == (0.42, t0 - 2 * 3600 + 2)
 assert s.price_before(hist[2:], start) == (0.45, t0 - 3600)  # fallback: last point before start
 assert np.isnan(s.price_before(hist[3:], start)[0])
 
+# 4b. Settlement lookup. Gamma answers a plain slug lookup with nothing once a market has closed, so the lookup must
+# send closed=true (found 2026-11-30: 66 paper bets logged since 2026-11-20 and none settled). The fake below answers
+# the way Gamma does. Runs before section 5, which replaces s.home_payouts.
+_t0 = pd.Timestamp("2026-11-20 12:00", tz="UTC")
+_led = s.log_candidates(s.read_ledger("nonexistent.csv"), [dict(
+    league="nba", slug="nba-bos-nyk-2026-11-20", game_start_utc="2026-11-21T00:30:00+00:00", home="Knicks",
+    away="Celtics", p_elo_home=0.62, p_mkt_home=0.50, ask_home=0.51, ask_away=0.51)], _t0)
+_asked = []
+
+
+def _fake_get(url, **params):
+    _asked.append(params)
+    if params.get("closed") != "true":
+        return []
+    return [dict(closed=True, umaResolutionStatus="resolved", outcomes='["Celtics", "Knicks"]', outcomePrices='["0", "1"]')]
+
+
+_real_get, s.get = s.get, _fake_get
+try:
+    assert s.home_payouts(_led, _t0 + pd.Timedelta(hours=6)) == {} and not _asked  # game not over yet: no lookup
+    assert s.home_payouts(_led, _t0 + pd.Timedelta(days=3)) == {"nba-bos-nyk-2026-11-20": 1.0}
+    assert _asked and all(p.get("closed") == "true" and p.get("slug") == "nba-bos-nyk-2026-11-20" for p in _asked)
+finally:
+    s.get = _real_get
+
 # 5. Betting rule, P&L, ledger idempotence and settlement.
 assert s.decide(0.60, 0.50, 0.51, 0.51) == ("home", 0.51) and s.decide(0.40, 0.50, 0.51, 0.52) == ("away", 0.52)
 assert s.decide(0.54, 0.50, 0.51, 0.51)[0] == ""
