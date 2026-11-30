@@ -41,3 +41,12 @@ One entry per trading day: what happened, why, and what was changed. Written by 
 - Fixed: loop_monitor.py waits for the open only when it is at most 75 minutes away. An earlier start takes one snapshot and exits, which leaves the job budget to a trigger nearer the open. Test added in test_monitor.py; it fails without the change.
 - test_monitor.py passes. test_model.py and track.py could not get prices: this sandbox is refused by Yahoo Finance (403), so they are not counted as defects (track.py: live -0.48% over 3 days).
 - Idea, not acted on: monitor.py could also record a missed session after the close, so the missed list grows on the day itself.
+
+## 2026-11-30
+
+- No session row for today: last row stays 2026-11-25 ($94,624, about 97% in stocks, risk-off). Not traded on 11-27 or 11-30. state.json in the repo is still from 11-27 (missed list only shows 2026-11-19), because no run state has reached GitHub since then.
+- Why, part 1: GitHub cron fired no monitor start in the 12:17-20:17 UTC market window today (only 03:43 and 09:00 UTC, then a manual run at 22:34 UTC after the close). That is GitHub's best-effort scheduling, not code.
+- Why, part 2 (code defect): signals/prediction_markets.csv grows by ~1 MB each pass and reached 100 MiB on 11-27. Every push since then (last good one 11-27 13:35 UTC) was rejected by GitHub ("exceeds 100.00 MB"), and the job still reported success. So no state, equity row or missed date from any run would have been saved, even if a run had traded.
+- Fixed: signals.py now drops the oldest snapshot rows once the file passes 90 MB, cutting it to 75 MB (older rows stay in git history). Test added in test_monitor.py; it fails without the change. Side effect: scorecard.ipo() only sees the markets still in the file.
+- test_monitor.py passes. test_model.py and track.py could not get prices: this sandbox is refused by Yahoo Finance (403), so they are not counted as defects (track.py: live -0.48% over 3 days).
+- Idea, not acted on: loop_monitor.py should fail the job when its git push is rejected, so a blocked push shows up red instead of green.

@@ -160,3 +160,15 @@ _now = _dt.datetime(2026, 11, 27, 4, 6, tzinfo=monitor.NY)
 assert not loop_monitor.wait_for_open({"next_open": "2026-11-27T09:30:00-05:00"}, _now)
 assert loop_monitor.wait_for_open({"next_open": "2026-11-27T09:30:00-05:00"}, _now.replace(hour=8, minute=17))
 print("loop_monitor pre-open check passed")
+
+# signals.trim_csv: the prediction-market snapshot file must stay under GitHub's 100 MiB push limit (all state pushes
+# rejected from 2026-11-27 when it passed it). Oldest rows go first; the header and the newest rows stay.
+import signals
+_pm = os.path.join(tempfile.mkdtemp(), "pm.csv")
+open(_pm, "w").write("ts_utc,q\n" + "".join(f"2026-11-{d:02d},row{d}\n" for d in range(1, 31)))
+signals.trim_csv(_pm, max_bytes=10_000, keep_bytes=5_000)  # under the cap: untouched
+assert open(_pm).read().count("\n") == 31
+signals.trim_csv(_pm, max_bytes=300, keep_bytes=200)
+_left = open(_pm).read().splitlines()
+assert _left[0] == "ts_utc,q" and _left[-1] == "2026-11-30,row30" and os.path.getsize(_pm) <= 200 and len(_left) > 2, _left
+print("snapshot size cap check passed")

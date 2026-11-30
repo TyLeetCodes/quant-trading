@@ -64,7 +64,29 @@ def snapshot_prediction_markets():
             if new:
                 w.writerow(["ts_utc", "source", "market_id", "question", "yes_price", "volume_24h"])
             w.writerows(rows)
+        trim_csv(PM_CSV)
     return len(rows), errors
+
+
+PM_MAX, PM_KEEP = 90_000_000, 75_000_000  # bytes; GitHub rejects any push holding a file over 100 MiB
+
+
+def trim_csv(path, max_bytes=None, keep_bytes=None):
+    """Past max_bytes, drop the oldest rows (header kept) until the file is under keep_bytes. Older rows stay in git
+    history. Without this the snapshot file passed 100 MiB on 2026-11-27 and every state push was rejected after."""
+    max_bytes, keep_bytes = max_bytes or PM_MAX, keep_bytes or PM_KEEP
+    if os.path.getsize(path) <= max_bytes:
+        return
+    with open(path, encoding="utf-8", newline="") as f:
+        lines = f.readlines()
+    head, body, size = lines[0], lines[1:], sum(len(x.encode()) for x in lines)
+    i = 0
+    while i < len(body) and size > keep_bytes:
+        size -= len(body[i].encode())
+        i += 1
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(head)
+        f.writelines(body[i:])
 
 
 def new_trump_posts(seen):
