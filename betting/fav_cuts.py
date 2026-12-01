@@ -22,6 +22,12 @@ worth, so cutting should be about neutral before the spread and the exit fee, i.
 The question is whether it trims the rare total losses (-100%) by more than it gives up on the bets
 that recover. The bot only looks when the workflow runs (a few times a day at best), so the recorded
 bid can be far below the trigger: a match can go from 0.90 to 0.10 between two runs.
+
+What history says (fav_tide_study.py, reports/fav_tide_results.md, run the same evening on a random 1,305 of
+the 9,418 backtest bets, hourly prices): this rule would have cost money. Holding returned -1.3% per dollar,
+cutting -8.0%, a difference of -6.7 points (95% interval -8.4 to -5.1). 448 bets were cut and 340 of them
+went on to win: most dips recover. That check looked every hour, where the live bot looks a few times a day,
+so the live record may differ; it is kept as a shadow column for that reason, and nothing acts on it.
 """
 
 import requests
