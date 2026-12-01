@@ -31,6 +31,20 @@ Frozen rules (table any_fav_trades; skipped candidates in any_fav_skips):
   * Pass bar: >= 200 settled, mean ROI > 0 with bootstrap 95% CI > 0, both
     chronological halves > 0.
 
+Rule change, 2026-11-30 ("rules v2", at the owner's request; entries logged before this date were made under the
+rules above and stay in the ledger until they settle):
+  * No bet where nothing measurable stands behind the price. Trigger: the test bought "No" at 0.93 on "Fourth
+    Jensen Huang affair reported by November 30?" and lost. Polymarket files that market under politics fees while
+    tagging it celebrities / pop-culture, so the category label alone let it in.
+  * Skipped from now on, with the reason logged to any_fav_skips:
+      - any market tagged celebrities, pop-culture, gossip, mentions, music, movies, awards or entertainment;
+      - the culture, geopolitics and "other" categories. In reports/fav_backtest_results.md these two named
+        groups were the worst for this rule (culture/awards -1.8%, geopolitics -2.7% per dollar), and neither has
+        a published number (a poll, a rate path, an official figure, a ranking) behind the outcome;
+      - questions that resolve on reporting or statements ("reported by", "rumoured", "mention", "tweet").
+  * Still in: politics and elections, economics and central banks, tech rankings and releases, weather.
+  * This narrows the universe after results were seen, so read the pass bar on entries from 2026-11-30 on.
+
 Paper only: never places an order, never touches a private key.
 
 Usage:
@@ -123,6 +137,23 @@ def excluded(m):
     return bool(_tags(m) & EXCLUDE_TAGS) or ft.startswith(EXCLUDE_FEE_TYPES) or bool(PRICE_Q.search(m.get("question") or ""))
 
 
+RULES_V2 = "2026-11-30"
+NO_BASIS_TAGS = {"celebrities", "pop-culture", "gossip", "mentions", "music", "movies", "awards", "entertainment"}
+NO_BASIS_CATEGORIES = {"culture", "geopolitics", "other"}
+HEARSAY_Q = re.compile(r"\breported by\b|\brumou?red\b|\baffair\b|\bmention(s|ed)?\b|\btweets?\b", re.I)
+
+
+def basis_skip(m):
+    """Rules v2: None if a published number can stand behind the market, else the skip reason."""
+    if _tags(m) & NO_BASIS_TAGS:  # checked before the category: fee type can call a gossip market "politics"
+        return "no measurable basis: celebrity or pop-culture market"
+    if category(m) in NO_BASIS_CATEGORIES:
+        return f"no measurable basis: {category(m)}"
+    if HEARSAY_Q.search(m.get("question") or ""):
+        return "no measurable basis: resolves on reports or statements"
+    return None
+
+
 def objective_skip(m):
     """None if resolution is objective, else the skip reason."""
     if (m.get("resolutionSource") or "").strip():
@@ -194,7 +225,7 @@ def log_entries(quiet=False):
         for side, idx, token, p_mkt in candidates(m, now):
             if conn.execute("SELECT 1 FROM any_fav_trades WHERE token_id=?", (token,)).fetchone():
                 continue
-            reason = objective_skip(m)
+            reason = basis_skip(m) or objective_skip(m)
             if reason:
                 skipped += conn.execute("INSERT OR IGNORE INTO any_fav_skips VALUES (?,?,?,?,?)",
                                         (token, _iso(now), str(m.get("id")), m.get("question"), reason)).rowcount

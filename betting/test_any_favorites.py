@@ -37,7 +37,13 @@ def main():
     markets = [
         mk("yes-fav", 0.93),                                   # enters YES
         mk("no-fav", 0.05),                                    # enters NO (priced 0.95)
-        mk("geo", 0.92, tags=("geopolitics",), rate=None),     # enters, fee 0 by category fallback
+        mk("econ", 0.92, tags=("economy",), fee_type="", rate=None),  # enters, fee 0.04 by category fallback
+        # rules v2 (2026-11-30): nothing measurable behind the price -> skipped, reason logged
+        mk("gossip", 0.93, tags=("finance", "celebrities", "pop-culture", "tech"),  # fee type says politics
+           q="Fourth CEO affair reported by November 30?"),
+        mk("geo", 0.92, tags=("geopolitics",), rate=None),
+        mk("show", 0.93, tags=("culture",), fee_type="culture_fees"),
+        mk("hearsay", 0.93, q="Will the minister's resignation be reported by Friday?"),
         mk("too-soon", 0.93, days=3),                          # < 7 days left
         mk("too-far", 0.93, days=45),                          # > 30 days left
         mk("thin", 0.93, vol=5_000),                           # volume < $10k
@@ -74,20 +80,23 @@ def main():
     conn = db.get_connection()
     rows = conn.execute("SELECT market_id, side, entry_ask, fee_rate, category FROM any_fav_trades ORDER BY id").fetchall()
     assert rows == [("yes-fav", "Yes", 0.94, 0.04, "politics"), ("no-fav", "No", 0.96, 0.04, "politics"),
-                    ("geo", "Yes", 0.93, 0.0, "geopolitics")], rows
+                    ("econ", "Yes", 0.93, 0.04, "economics")], rows
     skips = dict(conn.execute("SELECT market_id, reason FROM any_fav_skips").fetchall())
-    assert skips == {"subj": "subjective wording", "nosrc": "no official source named"}, skips
+    assert skips == {"subj": "subjective wording", "nosrc": "no official source named",
+                     "gossip": "no measurable basis: celebrity or pop-culture market",
+                     "geo": "no measurable basis: geopolitics", "show": "no measurable basis: culture",
+                     "hearsay": "no measurable basis: resolves on reports or statements"}, skips
     conn.close()
 
-    # settlement: YES favourite wins; NO favourite loses (YES resolved 1); geo still unresolved
+    # settlement: YES favourite wins; NO favourite loses (YES resolved 1); econ still unresolved
     resolved["yes-fav"] = {"closed": True, "outcomePrices": '["1", "0"]'}
     resolved["no-fav"] = {"closed": True, "outcomePrices": '["1", "0"]'}
-    resolved["geo"] = {"closed": True, "outcomePrices": '["0.6", "0.4"]'}  # closed, not final: stays open
+    resolved["econ"] = {"closed": True, "outcomePrices": '["0.6", "0.4"]'}  # closed, not final: stays open
     af.settle(quiet=True)
     conn = db.get_connection()
     got = {r[0]: (r[1], r[2]) for r in conn.execute("SELECT market_id, status, pnl_per_dollar FROM any_fav_trades")}
     conn.close()
-    assert got["geo"] == ("open", None)
+    assert got["econ"] == ("open", None)
     assert got["yes-fav"][0] == "won" and abs(got["yes-fav"][1] - (0.06 / 0.94 - 0.04 * 0.94 * 0.06 / 0.94)) < 1e-9
     assert got["no-fav"][0] == "lost" and abs(got["no-fav"][1] - (-1 - 0.04 * 0.96 * 0.04 / 0.96)) < 1e-9
     af.report()
