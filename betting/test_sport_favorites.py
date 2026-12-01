@@ -1,5 +1,7 @@
 """Offline tests for sport_favorites.py (fakes for Gamma + CLOB, temp DB). Run: py test_sport_favorites.py"""
 
+import contextlib
+import io
 import json
 import os
 import tempfile
@@ -99,6 +101,23 @@ def main():
     assert conn.execute("SELECT COUNT(*) FROM sport_fav_trades").fetchone()[0] == 3
     conn.close()
 
+    # cut v1 (shadow exit). NBA favourite entered at 0.91 (trigger 0.76): bid falls to 0.70 -> one cut.
+    # Soccer favourite at 0.86 (trigger 0.71) bids 0.85 -> no cut. NHL favourite: empty book -> no cut.
+    books.update({"nba-dog-fav-2026-11-21-1": (0.70, 0.72, 100, 100),
+                  "nhl-dog-fav-2026-11-21-1": (None, None, 0.0, 0.0)})
+    sf.cuts(quiet=True)
+    books["nba-dog-fav-2026-11-21-1"] = (0.40, 0.42, 100, 100)  # falls further: the first cut stands
+    sf.cuts(quiet=True)
+    conn = db.get_connection()
+    cut = {r[0]: r[1:] for r in conn.execute("SELECT league, cut_at, cut_bid, cut_pnl_per_dollar, status, "
+                                             "pnl_per_dollar FROM sport_fav_trades")}
+    conn.close()
+    nba_cut = (0.70 - 0.05 * 0.70 * 0.30 - 0.91 - 0.05 * 0.91 * 0.09) / 0.91
+    assert cut["nba"][0] and cut["nba"][1] == 0.70 and abs(cut["nba"][2] - nba_cut) < 1e-9, cut
+    assert cut["nba"][3:] == ("open", None), cut          # the bet itself is untouched
+    assert cut["epl"][:3] == (None, None, None) and cut["nhl"][:3] == (None, None, None), cut
+    first_cut = cut["nba"][:3]
+
     # settlement: soccer favourite wins, NBA favourite loses
     s = soccer_event("epl-hom-awa-2026-11-21", 1.0, later)
     s["markets"][0]["closed"] = True
@@ -115,12 +134,65 @@ def main():
     assert abs(res["epl"] - ((1 - 0.86) / 0.86 - fee / 0.86)) < 1e-9
     assert abs(res["nba"] - (-1 - 0.05 * 0.91 * 0.09 / 0.91)) < 1e-9
 
+    # the cut survives settlement unchanged, and a run after settlement records nothing new
+    sf.cuts(quiet=True)
+    conn = db.get_connection()
+    assert conn.execute("SELECT cut_at, cut_bid, cut_pnl_per_dollar FROM sport_fav_trades WHERE league='nba'"
+                        ).fetchone() == first_cut
+    assert conn.execute("SELECT COUNT(*) FROM sport_fav_trades WHERE cut_at IS NOT NULL").fetchone()[0] == 1
+    conn.close()
+
     # pass bar
     assert sf.group_stats([0.05] * 299 + [0.06])[-1] is True
     assert sf.group_stats([0.05] * 299)[-1] is False                     # n < 300
     assert sf.group_stats([-0.05] * 150 + [0.2] * 150)[-1] is False      # first half negative
-    sf.report()
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        sf.report()
+    text = out.getvalue()
+    print(text, end="")
+    hold_nba = -1 - 0.05 * 0.91 * 0.09 / 0.91
+    assert f"holding to resolution {hold_nba:+.2%} vs with cuts {nba_cut:+.2%}" in text, text
+    assert "1 cut, of which 0 went on to win (cut cost money) and 1 to lose (cut saved money)" in text, text
+
+    old_shape_db()
     print("test_sport_favorites: all passed")
+
+
+OLD_SCHEMA = """
+CREATE TABLE sport_fav_trades (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, logged_at TEXT NOT NULL, tour TEXT, slug TEXT NOT NULL, title TEXT,
+    match_date TEXT, player TEXT NOT NULL, market_id TEXT, outcome_idx INTEGER, token_id TEXT NOT NULL UNIQUE,
+    entry_ask REAL NOT NULL, fee_per_share REAL, status TEXT NOT NULL DEFAULT 'open', settled_at TEXT,
+    pnl_per_dollar REAL, league TEXT
+);
+"""
+
+
+def old_shape_db():
+    """A ledger made before cut v1 (like the committed paper_favorites.sqlite3) upgrades in place."""
+    db.DB_PATH = os.path.join(tempfile.mkdtemp(), "old.sqlite3")
+    conn = db.get_connection()
+    conn.executescript(OLD_SCHEMA)
+    conn.execute("INSERT INTO sport_fav_trades (logged_at, tour, slug, player, market_id, outcome_idx, token_id, "
+                 "entry_ask, fee_per_share, status, settled_at, pnl_per_dollar, league) VALUES "
+                 "('2026-11-20T00:00:00Z','nba','nba-a-b-2026-11-21','Favs','m',1,'old-1',0.90,0.0045,'won',"
+                 "'2026-11-22T00:00:00Z',0.1061,'nba')")
+    conn.execute("INSERT INTO sport_fav_trades (logged_at, tour, slug, player, market_id, outcome_idx, token_id, "
+                 "entry_ask, fee_per_share, league) VALUES "
+                 "('2026-11-20T00:00:00Z','soccer','epl-a-b-2026-11-29','Home','m2',0,'old-2',0.85,0.006,'epl')")
+    conn.commit()
+    before = conn.execute("SELECT * FROM sport_fav_trades ORDER BY id").fetchall()
+    conn.close()
+    sf.public_book = lambda token: (None, None, 0.0, 0.0)   # empty book: no cut
+    sf.cuts(quiet=True)
+    conn = db.get_connection()
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(sport_fav_trades)")]
+    after = conn.execute("SELECT * FROM sport_fav_trades ORDER BY id").fetchall()
+    conn.close()
+    assert cols[-3:] == ["cut_at", "cut_bid", "cut_pnl_per_dollar"], cols
+    assert [r[:-3] for r in after] == before and all(r[-3:] == (None, None, None) for r in after), after
+    sf.report()  # reads the upgraded table
 
 
 if __name__ == "__main__":

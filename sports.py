@@ -418,7 +418,9 @@ def home_payouts(ledger, now):
                  (pd.to_datetime(ledger.game_start_utc, utc=True) < now - pd.Timedelta(hours=3))]
     out = {}
     for _, x in due.iterrows():
-        ms = get(f"{GAMMA}/markets", slug=x.slug)
+        # closed=true is required: Gamma leaves closed markets out of a plain slug lookup, and a finished game is a
+        # closed market. Without it this returned nothing and no bet was ever settled (2026-11-20 to 2026-11-30).
+        ms = get(f"{GAMMA}/markets", slug=x.slug, closed="true")
         if ms and ms[0].get("closed") and ms[0].get("umaResolutionStatus") == "resolved":
             names = [PM_ALIAS.get(n.strip(), n.strip()) for n in json.loads(ms[0]["outcomes"])]
             out[x.slug] = float(json.loads(ms[0]["outcomePrices"])[names.index(x.home)])

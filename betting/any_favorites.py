@@ -33,8 +33,24 @@ Frozen rules (table any_fav_trades; skipped candidates in any_fav_skips):
 
 Paper only: never places an order, never touches a private key.
 
+Cut v1 (shadow early exit), added 2026-11-30 at the owner's request ("add a
+thing to polymarket to just cut the bet if you want"). It never changes the
+frozen rules above: every bet still holds to resolution and the pass bar is
+scored on those results exactly as before. On each run, after settling, every
+open bet with no cut yet has its order book read; if the best bid is at or below
+entry_ask - 0.15 (fav_cuts.CUT_DROP), the cut is written beside the bet (cut_at,
+cut_bid, cut_pnl_per_dollar: the sale at that bid, net of the entry fee and the
+same rate * p * (1-p) fee on the sale, at the bet's own fee_rate). No bid, no
+cut; one cut per bet, the first time it triggers. What to expect: at the moment
+of a cut the price is about a fair estimate of the bet's value, so cutting
+should be roughly neutral before the spread and the exit fee; the test is
+whether it trims the rare total losses by more than it gives up on recoveries.
+The bot only looks when the workflow runs (a few times a day at best), so the
+recorded bid can be far below the trigger (news can move a market from 0.93 to
+0.30 between two runs). --report shows both returns side by side.
+
 Usage:
-    py any_favorites.py             # discover + enter + settle (cron-friendly)
+    py any_favorites.py             # discover + enter + settle + cut check (cron-friendly)
     py any_favorites.py --report
 """
 
@@ -45,6 +61,7 @@ from datetime import datetime, timedelta, timezone
 import requests
 
 from db import get_connection
+from fav_cuts import cut_lines, ensure_cut_columns, record_cuts
 from polymarket_exec import public_book
 from sport_favorites import GAMMA_BASE, HEADERS, TIMEOUT, FLAT_STAKE, _iso, _jload, _utc_now, group_stats
 
@@ -81,7 +98,10 @@ CREATE TABLE IF NOT EXISTS any_fav_trades (
     volume REAL,
     status TEXT NOT NULL DEFAULT 'open',   -- 'open' / 'won' / 'lost' / 'void'
     settled_at TEXT,
-    pnl_per_dollar REAL
+    pnl_per_dollar REAL,
+    cut_at TEXT,                      -- cut v1 (shadow exit, fav_cuts.py): when it triggered
+    cut_bid REAL,                     -- the best bid it would have sold into
+    cut_pnl_per_dollar REAL           -- profit per $1 from that sale, net of both fees
 );
 CREATE TABLE IF NOT EXISTS any_fav_skips (
     token_id TEXT PRIMARY KEY,        -- first skip reason per price-qualifying token
@@ -257,12 +277,23 @@ def settle(quiet=False):
         print(f"settled {settled} any-category favourite(s)")
 
 
+def cuts(quiet=False):
+    """Cut v1 shadow exits (fav_cuts.py): record, never act. The sale fee uses each bet's own fee_rate."""
+    conn = get_connection()
+    conn.executescript(SCHEMA)
+    n = record_cuts(conn, "any_fav_trades", public_book, _iso(_utc_now()), rate_column="fee_rate")
+    conn.close()
+    if not quiet and n:
+        print(f"cut v1: {n} new shadow cut(s)")
+
+
 def report():
     conn = get_connection()
     conn.executescript(SCHEMA)
+    ensure_cut_columns(conn, "any_fav_trades")
     open_n = conn.execute("SELECT COUNT(*) FROM any_fav_trades WHERE status='open'").fetchone()[0]
-    rows = conn.execute("SELECT status, pnl_per_dollar FROM any_fav_trades WHERE status IN ('won','lost') "
-                        "ORDER BY logged_at, id").fetchall()
+    rows = conn.execute("SELECT status, pnl_per_dollar, cut_pnl_per_dollar FROM any_fav_trades "
+                        "WHERE status IN ('won','lost') ORDER BY logged_at, id").fetchall()
     skips = conn.execute("SELECT reason, COUNT(*) FROM any_fav_skips GROUP BY reason").fetchall()
     conn.close()
     print(f"=== Any-category favourites (pre-registered {FROZEN}; buy {LO:.2f}-{HI:.2f}, 7-30 days out; "
@@ -275,6 +306,8 @@ def report():
         print(f"won {wins}/{n} ({wins / n:.1%}); mean ROI {mean:+.2%} (flat ${FLAT_STAKE:.0f} -> "
               f"{mean * FLAT_STAKE * n:+,.0f}); 95% CI {clo:+.2%}..{chi:+.2%}; halves {h1:+.2%} / {h2:+.2%}; "
               f"{'PASS' if passed else 'not passed'}")
+    for line in cut_lines(rows):
+        print(line)
 
 
 if __name__ == "__main__":
@@ -287,3 +320,4 @@ if __name__ == "__main__":
     else:
         log_entries(quiet=args.quiet)
         settle(quiet=args.quiet)
+        cuts(quiet=args.quiet)  # after settling: a resolved market is settled, not "cut" at a dead bid
