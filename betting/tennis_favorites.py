@@ -18,8 +18,22 @@ Distinct from trader.py on purpose: that strategy trades CONVERGENCE before
 kickoff; this one holds THROUGH the match, because the retro showed tennis
 mispricing pays at settlement (the pre-match price path is flat).
 
+Cut v1 (shadow early exit), added 2026-11-30 at the owner's request ("add a thing
+to polymarket to just cut the bet if you want"). It never changes the record
+above: every bet still holds to resolution and is scored exactly as before. On
+each run, after settling, every open bet with no cut yet has its order book read;
+if the best bid is at or below entry_ask - 0.15 (fav_cuts.CUT_DROP), the cut is
+written beside the bet (cut_at, cut_bid, cut_pnl_per_dollar: the sale at that
+bid, net of the entry fee and the same 0.05 * p * (1-p) fee on the sale). No bid,
+no cut; one cut per bet, the first time it triggers. What to expect: at the
+moment of a cut the price is about a fair estimate of the bet's value, so cutting
+should be roughly neutral before the spread and the exit fee; the test is whether
+it trims the rare total losses by more than it gives up on recoveries. The bot
+only looks when the workflow runs (a few times a day at best), so the recorded
+bid can be far below the trigger. --report shows both returns side by side.
+
 Usage:
-    py tennis_favorites.py             # discover + enter + settle (cron-friendly)
+    py tennis_favorites.py             # discover + enter + settle + cut check (cron-friendly)
     py tennis_favorites.py --report
 """
 
@@ -32,6 +46,7 @@ from datetime import datetime, timezone
 import requests
 
 from db import get_connection
+from fav_cuts import cut_lines, ensure_cut_columns, record_cuts
 from polymarket_exec import public_book
 
 GAMMA_BASE = "https://gamma-api.polymarket.com"
@@ -67,7 +82,10 @@ CREATE TABLE IF NOT EXISTS tennis_fav_trades (
     fee_per_share REAL,
     status TEXT NOT NULL DEFAULT 'open',   -- 'open' / 'won' / 'lost' / 'void'
     settled_at TEXT,
-    pnl_per_dollar REAL               -- profit per $1 staked, net of fee
+    pnl_per_dollar REAL,              -- profit per $1 staked, net of fee
+    cut_at TEXT,                      -- cut v1 (shadow exit, fav_cuts.py): when it triggered
+    cut_bid REAL,                     -- the best bid it would have sold into
+    cut_pnl_per_dollar REAL           -- profit per $1 from that sale, net of both fees
 );
 """
 
@@ -218,10 +236,22 @@ def settle(quiet=False):
         print(f"settled {settled} favorite(s)")
 
 
+def cuts(quiet=False):
+    """Cut v1 shadow exits (fav_cuts.py): record, never act."""
+    conn = get_connection()
+    conn.executescript(SCHEMA)
+    n = record_cuts(conn, "tennis_fav_trades", public_book, _iso(_utc_now()), rate=TAKER_FEE_RATE)
+    conn.close()
+    if not quiet and n:
+        print(f"cut v1: {n} new shadow cut(s)")
+
+
 def report():
     conn = get_connection()
     conn.executescript(SCHEMA)
-    rows = conn.execute("SELECT status, pnl_per_dollar, entry_ask FROM tennis_fav_trades").fetchall()
+    ensure_cut_columns(conn, "tennis_fav_trades")
+    rows = conn.execute("SELECT status, pnl_per_dollar, entry_ask, cut_pnl_per_dollar FROM tennis_fav_trades "
+                        "ORDER BY logged_at, id").fetchall()
     conn.close()
     done = [r for r in rows if r[0] in ("won", "lost")]
     open_ = [r for r in rows if r[0] == "open"]
@@ -237,6 +267,8 @@ def report():
     print(f"won {wins}/{len(done)} ({wins / len(done):.1%}); "
           f"mean ROI {roi:+.2%} per $1 staked (flat ${FLAT_STAKE:.0f}/trade -> "
           f"{roi * FLAT_STAKE * len(done):+,.0f} total)")
+    for line in cut_lines([(r[0], r[1], r[3]) for r in done]):
+        print(line)
     print("Wimbledon retro benchmark: 97.4% won, +11% ROI. Sustained agreement "
           "across 100+ forward trades = go-live case; divergence = the retro was "
           "selection bias.")
@@ -268,3 +300,4 @@ if __name__ == "__main__":
     else:
         log_entries(quiet=args.quiet)
         settle(quiet=args.quiet)
+        cuts(quiet=args.quiet)  # after settling: a resolved market is settled, not "cut" at a dead bid

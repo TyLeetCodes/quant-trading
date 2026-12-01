@@ -1,5 +1,7 @@
 """Offline tests for any_favorites.py (fake Gamma + CLOB, temp DB). Run: py test_any_favorites.py"""
 
+import contextlib
+import io
 import json
 import os
 import tempfile
@@ -79,6 +81,23 @@ def main():
     assert skips == {"subj": "subjective wording", "nosrc": "no official source named"}, skips
     conn.close()
 
+    # cut v1 (shadow exit). yes-fav entered at 0.94 (rate 0.04): bid exactly on the trigger 0.79 -> cut.
+    # geo entered at 0.93 (rate 0): bid 0.80 is above its 0.78 trigger -> no cut. no-fav: empty book -> no cut.
+    books.update({"yes-fav-Y": (0.79, 0.81, 100, 100), "geo-Y": (0.80, 0.82, 100, 100),
+                  "no-fav-N": (None, None, 0.0, 0.0)})
+    af.cuts(quiet=True)
+    books["yes-fav-Y"] = (0.50, 0.52, 100, 100)  # falls further: the first cut stands
+    af.cuts(quiet=True)
+    conn = db.get_connection()
+    cut = {r[0]: r[1:] for r in conn.execute("SELECT market_id, cut_at, cut_bid, cut_pnl_per_dollar, status, "
+                                             "pnl_per_dollar FROM any_fav_trades")}
+    conn.close()
+    yes_cut = (0.79 - 0.04 * 0.79 * 0.21 - 0.94 - 0.04 * 0.94 * 0.06) / 0.94
+    assert cut["yes-fav"][0] and cut["yes-fav"][1] == 0.79 and abs(cut["yes-fav"][2] - yes_cut) < 1e-9, cut
+    assert cut["yes-fav"][3:] == ("open", None), cut   # the bet itself is untouched
+    assert cut["geo"][:3] == (None, None, None) and cut["no-fav"][:3] == (None, None, None), cut
+    first_cut = cut["yes-fav"][:3]
+
     # settlement: YES favourite wins; NO favourite loses (YES resolved 1); geo still unresolved
     resolved["yes-fav"] = {"closed": True, "outcomePrices": '["1", "0"]'}
     resolved["no-fav"] = {"closed": True, "outcomePrices": '["1", "0"]'}
@@ -90,8 +109,70 @@ def main():
     assert got["geo"] == ("open", None)
     assert got["yes-fav"][0] == "won" and abs(got["yes-fav"][1] - (0.06 / 0.94 - 0.04 * 0.94 * 0.06 / 0.94)) < 1e-9
     assert got["no-fav"][0] == "lost" and abs(got["no-fav"][1] - (-1 - 0.04 * 0.96 * 0.04 / 0.96)) < 1e-9
-    af.report()
+
+    # the cut survives settlement unchanged; another run adds nothing
+    af.cuts(quiet=True)
+    conn = db.get_connection()
+    assert conn.execute("SELECT cut_at, cut_bid, cut_pnl_per_dollar FROM any_fav_trades WHERE market_id='yes-fav'"
+                        ).fetchone() == first_cut
+    assert conn.execute("SELECT COUNT(*) FROM any_fav_trades WHERE cut_at IS NOT NULL").fetchone()[0] == 1
+    conn.close()
+
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        af.report()
+    text = out.getvalue()
+    print(text, end="")
+    yes_hold = 0.06 / 0.94 - 0.04 * 0.94 * 0.06 / 0.94
+    no_hold = -1 - 0.04 * 0.96 * 0.04 / 0.96
+    hold, with_cuts = (yes_hold + no_hold) / 2, (yes_cut + no_hold) / 2
+    assert f"holding to resolution {hold:+.2%} vs with cuts {with_cuts:+.2%} over 2 settled" in text, text
+    assert "1 cut, of which 1 went on to win (cut cost money) and 0 to lose (cut saved money)" in text, text
+
+    old_shape_db()
     print("test_any_favorites: all passed")
+
+
+OLD_SCHEMA = """
+CREATE TABLE any_fav_trades (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, logged_at TEXT NOT NULL, category TEXT, slug TEXT, question TEXT,
+    end_date TEXT, side TEXT NOT NULL, market_id TEXT NOT NULL, outcome_idx INTEGER, token_id TEXT NOT NULL UNIQUE,
+    entry_ask REAL NOT NULL, fee_rate REAL, fee_per_share REAL, volume REAL,
+    status TEXT NOT NULL DEFAULT 'open', settled_at TEXT, pnl_per_dollar REAL
+);
+CREATE TABLE any_fav_skips (
+    token_id TEXT PRIMARY KEY, logged_at TEXT NOT NULL, market_id TEXT, question TEXT, reason TEXT NOT NULL
+);
+"""
+
+
+def old_shape_db():
+    """A ledger made before cut v1 (like the committed paper_favorites.sqlite3) upgrades in place."""
+    db.DB_PATH = os.path.join(tempfile.mkdtemp(), "old.sqlite3")
+    conn = db.get_connection()
+    conn.executescript(OLD_SCHEMA)
+    conn.execute("INSERT INTO any_fav_trades (logged_at, category, slug, question, end_date, side, market_id, "
+                 "outcome_idx, token_id, entry_ask, fee_rate, fee_per_share, volume, status, settled_at, "
+                 "pnl_per_dollar) VALUES ('2026-11-20T00:00:00Z','politics','s','Q?','2026-12-01T00:00:00Z','Yes',"
+                 "'m1',0,'old-1',0.93,0.04,0.0026,20000,'won','2026-12-01T01:00:00Z',0.0725)")
+    conn.execute("INSERT INTO any_fav_trades (logged_at, category, side, market_id, outcome_idx, token_id, "
+                 "entry_ask, fee_rate, fee_per_share) VALUES ('2026-11-21T00:00:00Z','tech','No','m2',1,'old-2',"
+                 "0.95,0.04,0.0019)")
+    conn.execute("INSERT INTO any_fav_skips VALUES ('tok','2026-11-21T00:00:00Z','m3','Q3?','subjective wording')")
+    conn.commit()
+    before = conn.execute("SELECT * FROM any_fav_trades ORDER BY id").fetchall()
+    conn.close()
+    af.public_book = lambda token: (None, None, 0.0, 0.0)   # empty book: no cut
+    af.cuts(quiet=True)
+    conn = db.get_connection()
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(any_fav_trades)")]
+    after = conn.execute("SELECT * FROM any_fav_trades ORDER BY id").fetchall()
+    skips = conn.execute("SELECT COUNT(*) FROM any_fav_skips").fetchone()[0]
+    conn.close()
+    assert cols[-3:] == ["cut_at", "cut_bid", "cut_pnl_per_dollar"], cols
+    assert [r[:-3] for r in after] == before and all(r[-3:] == (None, None, None) for r in after), after
+    assert skips == 1
+    af.report()  # reads the upgraded table
 
 
 if __name__ == "__main__":
