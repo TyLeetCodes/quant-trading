@@ -50,3 +50,11 @@ One entry per trading day: what happened, why, and what was changed. Written by 
 - Fixed: signals.py now drops the oldest snapshot rows once the file passes 90 MB, cutting it to 75 MB (older rows stay in git history). Test added in test_monitor.py; it fails without the change. Side effect: scorecard.ipo() only sees the markets still in the file.
 - test_monitor.py passes. test_model.py and track.py could not get prices: this sandbox is refused by Yahoo Finance (403), so they are not counted as defects (track.py: live -0.48% over 3 days).
 - Idea, not acted on: loop_monitor.py should fail the job when its git push is rejected, so a blocked push shows up red instead of green.
+
+## 2026-12-01
+
+- Equity $98,690 at 15:30, up 4.3% since the last logged session ($94,624 on 11-25); about 95% in stocks; regime risk-off; 1.3% below the $100,000 peak (dd_tier 0).
+- Today's session is logged and rebalanced. The missed list grew to 2026-11-19, 11-27 and 11-30: the two new dates are the sessions explained in the 11-27 and 11-30 entries, now recorded as expected. Only the bots' own "monitor state" commits in the last 36 hours.
+- Pushes work again: signals/prediction_markets.csv is about 78 MB after yesterday's trim, so state and today's equity row reached GitHub.
+- test_monitor.py passes. test_model.py and track.py could not get prices: this sandbox is refused by Yahoo Finance (403), so they are not counted as defects (track.py: live +3.79% over 4 days; the 4.30% "gap" on 12-01 is just the live move against a model read as 0%).
+- Nothing to fix.
