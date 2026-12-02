@@ -58,3 +58,10 @@ One entry per trading day: what happened, why, and what was changed. Written by 
 - Pushes work again: signals/prediction_markets.csv is about 78 MB after yesterday's trim, so state and today's equity row reached GitHub.
 - test_monitor.py passes. test_model.py and track.py could not get prices: this sandbox is refused by Yahoo Finance (403), so they are not counted as defects (track.py: live +3.79% over 4 days; the 4.30% "gap" on 12-01 is just the live move against a model read as 0%).
 - Nothing to fix.
+
+## 2026-12-02
+
+- Equity $98,581 at 15:30, down $109 (-0.11%) on the day; about 96% in stocks; regime risk-off; 1.4% below the $100,000 peak (dd_tier 0).
+- Today's session is logged and rebalanced. The missed list is unchanged (2026-11-19, 11-27, 11-30). Only the bots' own "monitor state" commits in the last 36 hours; signals/prediction_markets.csv is about 73 MB, so the size cap is holding and pushes go through.
+- test_monitor.py passes. test_model.py and track.py could not get prices: this sandbox is refused by Yahoo Finance (403), so they are not counted as defects (track.py: live +3.68% over 5 days).
+- Nothing to fix.
