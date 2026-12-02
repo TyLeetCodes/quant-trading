@@ -1,7 +1,8 @@
 {
  "streak": {
   "exposure": 0,
-  "tilt": 0
+  "tilt": 0,
+  "rule:steady 1.25x": 1
  },
- "month": "2026-11"
+ "month": "2026-12"
 }
