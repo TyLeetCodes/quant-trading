@@ -1,16 +1,16 @@
 # Candidate versions of the bot, in shadow
 
-Updated after the close on 2026-11-30. Counting from 2026-11-24. Computed from the rules and daily prices, not from the account's fills. Nothing here trades.
+Updated after the close on 2026-12-03. Counting from 2026-11-24. Computed from the rules and daily prices, not from the account's fills. Nothing here trades.
 
-**In shock mode today: yes.** The latest market shock was 2026-11-23 (+7.0%); the candidates hold less for 17 more sessions. The names that fall hardest when the market falls, as measured today: AVGO, TSM, AMD, ORCL.
+**In shock mode today: yes.** The latest market shock was 2026-11-23 (+7.0%); the candidates hold less for 14 more sessions. The names that fall hardest when the market falls, as measured today: AVGO, TSM, AMD, ORCL.
 
 | Version | Sessions | Return since the start | Against the live book | Worst fall | Worst session | Share invested today |
 |---|---|---|---|---|---|---|
-| B2.1 live book (trend tilt, fully invested) | 4 | +1.20% | +0.00% | -0.88% | -1.11% | 96% |
-| B2.2 half after a shock | 4 | +0.65% | -0.55% | -0.43% | -0.55% | 48% |
-| B2.3 trim amplifiers after a shock | 4 | +1.36% | +0.16% | -0.72% | -0.72% | 87% |
-| B3.0 steady 1.25x (borrowing a quarter) | 4 | +1.47% | +0.27% | -1.12% | -1.39% | 120% |
-| C1.0 the live book with 5% in Bitcoin (held) | 4 | +1.00% | -0.20% | -0.79% | -1.17% | 95% stocks, 5% Bitcoin |
+| B2.1 live book (trend tilt, fully invested) | 7 | +1.67% | +0.00% | -0.88% | -1.11% | 95% |
+| B2.2 half after a shock | 7 | +0.90% | -0.76% | -0.43% | -0.55% | 48% |
+| B2.3 trim amplifiers after a shock | 7 | +1.22% | -0.44% | -0.92% | -0.72% | 83% |
+| B3.0 steady 1.25x (borrowing a quarter) | 7 | +2.03% | +0.37% | -1.12% | -1.39% | 119% |
+| C1.0 the live book with 5% in Bitcoin (held) | 7 | +0.91% | -0.76% | -1.25% | -1.17% | 95% stocks, 5% Bitcoin |
 
 A few weeks of this say almost nothing: the candidates differ from the live book only after shocks. Their record on the past is in VERSIONS.md.
 
@@ -20,10 +20,10 @@ Separate small books, not part of the bot. On the past, meme and crypto stocks m
 
 | Sleeve | Sessions | Return since the start | Worst session |
 |---|---|---|---|
-| S1.0 crypto stocks, nights only (after 10 bp a night) | 4 | -4.52% | -5.73% |
-| S2.0 meme stocks, nights only (after 10 bp a night) | 4 | -1.66% | -2.81% |
-| for comparison: crypto stocks held day and night | 4 | +0.11% | -7.54% |
-| for comparison: meme stocks held day and night | 4 | +6.58% | -0.74% |
+| S1.0 crypto stocks, nights only (after 10 bp a night) | 7 | -8.60% | -6.04% |
+| S2.0 meme stocks, nights only (after 10 bp a night) | 7 | -3.36% | -2.81% |
+| for comparison: crypto stocks held day and night | 7 | +5.34% | -7.54% |
+| for comparison: meme stocks held day and night | 7 | +11.35% | -0.74% |
 
 ## How a candidate becomes the bot's rule
 
