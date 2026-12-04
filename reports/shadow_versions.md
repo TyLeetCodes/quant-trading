@@ -10,7 +10,7 @@ Updated after the close on 2026-12-03. Counting from 2026-11-24. Computed from t
 | B2.2 half after a shock | 7 | +0.90% | -0.76% | -0.43% | -0.55% | 48% |
 | B2.3 trim amplifiers after a shock | 7 | +1.22% | -0.44% | -0.92% | -0.72% | 83% |
 | B3.0 steady 1.25x (borrowing a quarter) | 7 | +2.03% | +0.37% | -1.12% | -1.39% | 119% |
-| C1.0 the live book with 5% in Bitcoin (held) | 7 | +0.96% | -0.71% | -1.20% | -1.17% | 95% stocks, 5% Bitcoin |
+| C1.0 the live book with 5% in Bitcoin (held) | 7 | +0.86% | -0.81% | -1.30% | -1.17% | 95% stocks, 5% Bitcoin |
 
 A few weeks of this say almost nothing: the candidates differ from the live book only after shocks. Their record on the past is in VERSIONS.md.
 
