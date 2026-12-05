@@ -225,3 +225,28 @@ experiments in lab/queue.md, every score in reports/mlp_lab_log.csv. Plain words
   monthly report comes in January. No verdict is possible before 252 sessions after the variant's own date, and
   both reviewers expect years.
 - Nothing broken; no fix made.
+
+## 2026-12-05 (scheduled run): two days missing from the forward record
+
+- What happened: no experiment was run, because all five tries are spent and the lab is closed. The forward record
+  is missing two trading days: Tuesday 2026-12-01 and Wednesday 2026-12-02 have no forecast rows on either list.
+  Every other US trading day since 2026-11-23 is there (11-23, 11-24, 11-25, 11-27, 11-30, 12-03, 12-04; 11-26 was
+  Thanksgiving), 10 stocks on the end-2014 list and 12 on the shipped list, all "v1 baseline". The two days stay
+  missing: the rules forbid filling them in afterwards.
+- What I could establish: the whole mlp-log job left nothing for those two evenings. The pattern-finder's record
+  and the daily calls, saved by the same job, skip the same two days. Other jobs (monitor state, daily state, the
+  daily review) saved normally on 12-01 and 12-02, so the repository was accepting pushes. Nothing in the job's
+  files (the workflow, mlp_odds.py, discover_odds.py, requirements.txt) changed in that window.
+- The likely cause is GitHub running this job very late. The job is scheduled for 22:10 and 23:40 UTC, but its
+  saves landed at 10:54 and 12:13 UTC on 12-01 (the 11-30 runs, about 13 hours late), then not again until 21:38
+  and 22:21 UTC on 12-03 (most likely the 12-02 runs, about a day late; they logged 12-03, the newest close by
+  then). The 12-04 rows were saved at 03:44 UTC on 12-05. The code logs only the newest close when it runs, so a
+  run that arrives after the next day's close skips a day, and a run that fails skips it too.
+- What I could not establish: whether the 12-01 runs failed (for example a Yahoo download error) or never started,
+  and whether GitHub dropped queued runs. That needs the run list in the repository's Actions tab, which I cannot
+  see: the GitHub API from this sandbox refused, with a message that the repository may have been renamed.
+- I made no fix: I found no defect in log_forward or the workflow that a small test could show, and logging missed
+  days later would break the rule that a forecast is what the code said on that day.
+- The first forecast (2026-11-20) becomes 21 sessions old around 2026-12-21, so nothing is scored yet and there is
+  no monthly report this month. No verdict is possible before 252 sessions after the variant's own date, and both
+  reviewers expect it to take years.
