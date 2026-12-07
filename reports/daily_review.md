@@ -79,3 +79,11 @@ One entry per trading day: what happened, why, and what was changed. Written by 
 - Today's session is logged and rebalanced. The missed list is unchanged (2026-11-19, 11-27, 11-30). Only the bots' own "monitor state" commits in the last 36 hours; signals/prediction_markets.csv is about 81 MB, under the 90 MB cap.
 - test_monitor.py passes. test_model.py and track.py could not get prices: this sandbox is refused by Yahoo Finance (403), so they are not counted as defects (track.py: live -0.25% over 7 days). The day's loss could not be checked against QQQ from here; nothing in the files points to a plumbing error.
 - Nothing to fix.
+
+## 2026-12-07
+
+- No session row for today (Monday, market open): last row stays 2026-12-04 ($94,845, about 95% in stocks, risk-off). state.json still says rebalanced 2026-12-04; the missed list is unchanged (2026-11-19, 11-27, 11-30) because no monitor pass has run since to record today.
+- Why: no "monitor state" commit reached GitHub after 08:58 UTC (the hourly 09-11:47 pre-market passes and the whole 12:17-20:17 UTC market window are absent), while the separate daily.yml job pushed fine at 14:02 UTC, so pushes work and the snapshot file is 82 MB, under the 90 MB cap. Either GitHub fired no monitor run, or one run hung and held the concurrency group. This session's GitHub API access is refused (403 from the proxy), so the Actions run list could not be read to tell which; no code changed in the last 36 hours other than the bots' own commits.
+- test_monitor.py passes. test_model.py and track.py could not get prices: this sandbox is refused by Yahoo Finance (403), so they are not counted as defects (track.py: live -0.25% over 7 days).
+- Nothing changed: the cause is not visible from here, so no code fix.
+- Idea, not acted on: yfinance downloads in monitor.py have no timeout of their own; a hung download would block the job until its 355-minute timeout and queue every later monitor start behind it. Check today's Actions log for a run stuck in "Monitor loop".
