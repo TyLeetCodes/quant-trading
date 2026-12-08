@@ -87,3 +87,10 @@ One entry per trading day: what happened, why, and what was changed. Written by 
 - test_monitor.py passes. test_model.py and track.py could not get prices: this sandbox is refused by Yahoo Finance (403), so they are not counted as defects (track.py: live -0.25% over 7 days).
 - Nothing changed: the cause is not visible from here, so no code fix.
 - Idea, not acted on: yfinance downloads in monitor.py have no timeout of their own; a hung download would block the job until its 355-minute timeout and queue every later monitor start behind it. Check today's Actions log for a run stuck in "Monitor loop".
+
+## 2026-12-08
+
+- Equity $94,736 at 15:30, down $109 (-0.11%) from the last logged session (2026-12-04); about 96% in stocks; regime risk-off; 5.3% below the $100,000 peak.
+- Today's session is logged and rebalanced (state.json rebalanced 2026-12-08). The missed list grew by 2026-12-07, yesterday's absent session already described in that entry; no new miss today. Monitor passes are committing every few minutes again through the market window, and only the bots' own "monitor state" commits appear in the local history (this clone is shallow from 17:47 UTC and the GitHub API is refused here, so earlier commits today could not be listed). signals/prediction_markets.csv is about 83 MB, under the 90 MB cap.
+- test_monitor.py passes. test_model.py and track.py could not get prices: this sandbox is refused by Yahoo Finance (403), so they are not counted as defects (track.py: live -0.37% over 8 days).
+- Nothing to fix; the cause of the 2026-12-07 gap is still not visible from here.
