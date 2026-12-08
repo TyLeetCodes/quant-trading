@@ -18,6 +18,7 @@ on:
         default: false
 permissions:
   contents: write
+  actions: write  # loop_monitor.py starts its own successor run (hand-off) before the 6 h job limit
 concurrency:
   group: monitor
   cancel-in-progress: false
@@ -44,6 +45,7 @@ jobs:
           ALPACA_OPT_API_KEY: ${{ secrets.ALPACA_OPT_API_KEY }}
           ALPACA_OPT_SECRET_KEY: ${{ secrets.ALPACA_OPT_SECRET_KEY }}
           FORCE: ${{ inputs.force && '1' || '0' }}
+          GH_TOKEN: ${{ github.token }}  # for the hand-off `gh workflow run`
       - name: Save state
         if: ${{ always() }}  # a failed monitor run must still commit state, or alerts/rebalance repeat
         run: |

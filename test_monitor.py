@@ -159,6 +159,18 @@ import loop_monitor
 _now = _dt.datetime(2026, 11, 27, 4, 6, tzinfo=monitor.NY)
 assert not loop_monitor.wait_for_open({"next_open": "2026-11-27T09:30:00-05:00"}, _now)
 assert loop_monitor.wait_for_open({"next_open": "2026-11-27T09:30:00-05:00"}, _now.replace(hour=8, minute=17))
+# 2026-12-07: only the 03:57 ET run fired. It must stay for the day (not "done"), idle hourly, then go dense near the open.
+_pre = {"is_open": False, "next_open": "2026-12-07T09:30:00-05:00", "next_close": "2026-12-07T16:00:00-05:00"}
+_m = _dt.datetime(2026, 12, 7, 3, 57, tzinfo=monitor.NY)
+assert not loop_monitor.day_done(_pre, _m)
+assert loop_monitor.pause_seconds(_pre, _m) == 3600
+assert loop_monitor.pause_seconds(_pre, _m.replace(hour=7, minute=55)) == 1200  # 20 min before the dense window
+assert loop_monitor.pause_seconds(_pre, _m.replace(hour=8, minute=30)) == 300
+_open = dict(_pre, is_open=True)
+assert loop_monitor.pause_seconds(_open, _m.replace(hour=11)) == 300
+assert loop_monitor.pause_seconds(_open, _m.replace(hour=15, minute=30)) == 120
+_after = {"is_open": False, "next_open": "2026-12-08T09:30:00-05:00", "next_close": "2026-12-08T16:00:00-05:00"}
+assert loop_monitor.day_done(_after, _m.replace(hour=16, minute=5))
 print("loop_monitor pre-open check passed")
 
 # signals.trim_csv: the prediction-market snapshot file must stay under GitHub's 100 MiB push limit (all state pushes
