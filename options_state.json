@@ -1,6 +1,45 @@
 {
- "spreads": {},
- "done": [],
+ "spreads": {
+  "AVGO": {
+   "legs": [
+    {
+     "symbol": "AVGO261211C00307500",
+     "side": "sell"
+    },
+    {
+     "symbol": "AVGO261211P00307500",
+     "side": "sell"
+    },
+    {
+     "symbol": "AVGO261211C00337500",
+     "side": "buy"
+    },
+    {
+     "symbol": "AVGO261211P00280000",
+     "side": "buy"
+    }
+   ],
+   "strikes": [
+    280.0,
+    307.5,
+    337.5
+   ],
+   "qty": 2,
+   "limit_credit": 20.28,
+   "mid_credit": 20.65,
+   "implied_move": 0.0929,
+   "spot": 308.7,
+   "max_loss": 972.0,
+   "expiry": "2026-12-11",
+   "status": "entering",
+   "order_id": "ca8f5c48-2693-4731-811d-ee79f2168e12",
+   "entry_day": "2026-12-09",
+   "reaction_day": "2026-12-10"
+  }
+ },
+ "done": [
+  "AVGO:2026-12-09"
+ ],
  "peak_equity": 100000.0,
  "orphans": []
 }
