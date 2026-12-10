@@ -31,11 +31,13 @@
    "spot": 308.7,
    "max_loss": 972.0,
    "expiry": "2026-12-11",
-   "status": "open",
+   "status": "closing",
    "order_id": "ca8f5c48-2693-4731-811d-ee79f2168e12",
    "entry_day": "2026-12-09",
    "reaction_day": "2026-12-10",
-   "credit": 20.3
+   "credit": 20.3,
+   "close_attempts": 1,
+   "close_order_id": "fa00b411-bdfc-461b-9059-38b99429dd40"
   }
  },
  "done": [
