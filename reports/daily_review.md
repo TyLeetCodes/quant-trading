@@ -108,3 +108,10 @@ One entry per trading day: what happened, why, and what was changed. Written by 
 - Today's session is logged and rebalanced (state.json rebalanced 2026-12-10). The missed list is unchanged (2026-11-19, 11-27, 11-30, 12-07). Only the bots' own "monitor state" commits in the last 36 hours (this clone is shallow, so its root commit lists every file; no code commits on top of it); signals/prediction_markets.csv is about 86 MB, under the 90 MB cap.
 - test_monitor.py passes. test_model.py and track.py could not get prices: this sandbox is refused by Yahoo Finance (403), so they are not counted as defects (track.py: live -3.41% over 10 days).
 - Nothing to fix.
+
+## 2026-12-11
+
+- Equity $92,519 at 15:30, up $675 (+0.74%) on the day; about 94% in stocks; regime risk-off; 7.5% below the $100,000 peak.
+- Today's session is logged and rebalanced (state.json rebalanced 2026-12-11). The missed list is unchanged (2026-11-19, 11-27, 11-30, 12-07). Only the bots' own "monitor state" commits in the last 36 hours; signals/prediction_markets.csv is about 79 MB, under the 90 MB cap.
+- test_monitor.py passes. test_model.py and track.py could not get prices: this sandbox is refused by Yahoo Finance (403), so they are not counted as defects (track.py: live -2.70% over 11 days).
+- Nothing to fix.
