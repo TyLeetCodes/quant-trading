@@ -100,3 +100,11 @@ date,horizon,rules,pattern,direction,strength,bar
 2026-12-10,1,v4 2026-11-23,"overnight return over 63 sessions, leaving out the latest 21",lower is better,-2.02,611.4
 2026-12-10,1,v4 2026-11-23,"where it closes in the day's range, average of 10 sessions",higher is better,2.9,611.4
 2026-12-10,1,v4 2026-11-23,sensitivity to emerging-market stocks times its move over 21 sessions,higher is better,0.46,611.4
+2026-12-11,1,v4 2026-11-23,overnight return over 5 sessions,lower is better,-3.75,659.7
+2026-12-11,1,v4 2026-11-23,sensitivity to small US stocks times its move over 21 sessions,lower is better,-2.18,659.7
+2026-12-11,1,v4 2026-11-23,sensitivity to small US stocks times its move over 63 sessions,lower is better,-2.74,659.7
+2026-12-11,1,v4 2026-11-23,"where it closes in the day's range, average of 10 sessions",higher is better,2.93,659.7
+2026-12-11,1,v4 2026-11-23,overnight return over 252 sessions,lower is better,-1.29,659.7
+2026-12-11,1,v4 2026-11-23,"overnight return over 63 sessions, leaving out the latest 21",lower is better,-2.0,659.7
+2026-12-11,1,v4 2026-11-23,sensitivity to energy stocks times its move over 63 sessions,lower is better,-0.18,659.7
+2026-12-11,1,v4 2026-11-23,"overnight return over 252 sessions, leaving out the latest 5",lower is better,-1.05,659.7

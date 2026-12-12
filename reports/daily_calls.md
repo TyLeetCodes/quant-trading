@@ -1,10 +1,10 @@
 # Daily calls: what the machine predicted and what came true
 
-Updated after the close on 2026-12-10. Rules "v4 2026-11-23", written in daily_calls.py before the first call. It never trades.
+Updated after the close on 2026-12-11. Rules "v4 2026-11-23", written in daily_calls.py before the first call. It never trades.
 
 Each day after the close the machine ranks the S&P 500 stocks for three horizons. The top third is *favoured*, the bottom third *avoided*. A call is **right** if favoured did better than avoided, measured from the next morning's open (the first price anyone could trade at) and before trading costs. Moves that the whole market or a whole sector made are taken out first, so a call is about what is particular to each stock.
 
-**Shock watch:** 2 market-wide shock days in the last 21 sessions (latest 2026-11-23, +4.7%). After a shock the market's moves have run about twice their normal size for a month, in either direction, and the direction has not been predictable. Nothing here acts on it; reports/news_stop_odds.md shows what holding half the book after a shock would have done.
+**Shock watch:** 2 market-wide shock days in the last 21 sessions (latest 2026-11-23, +4.7%). After a shock the market's moves have run about twice their normal size for a month, in either direction, and the direction has not been predictable. Nothing here acts on it; reports/news_stop_odds.md shows what holding half the book after a shock would have done. **How sharp the instrument is:** over next 21 sessions one day's ranking score wobbles by 0.116. If the 503 stocks moved independently it would be 0.045, so the list carries the information of about 74 independent stocks (about 28 before the market and the sectors were taken out).
 
 The entries:
 
@@ -58,64 +58,64 @@ New days confirm or contradict the past. Only calls that do not overlap are coun
 | market | next 21 sessions (official) | earnings surprise | 0 | | | | | nothing has come due yet |
 | market | next 21 sessions (official) | profitability | 0 | | | | | nothing has come due yet |
 | market | next 5 sessions (side board) | learner | 0 | | | | | nothing has come due yet |
-| market | next 5 sessions (side board) | trend ranking | 2 | 2 | 0 to 2 | +0.11% | 6 of 6 | yardstick |
-| market | next 5 sessions (side board) | trend, calm days | 2 | 2 | 0 to 2 | +0.11% | 6 of 6 | not yet: evidence 2.3 of the 20 needed (failed the past test) |
-| market | next 5 sessions (side board) | about to report | 1 | 0 | 0 to 1 | -0.12% | 0 of 5 | not yet: evidence 0.5 of the 20 needed (failed the past test) |
-| market | next session (side board) | learner | 10 | 6 | 2 to 8 | -0.01% | 6 of 10 | not yet: evidence 3.8 of the 20 needed (failed the past test) |
-| market | next session (side board) | trend ranking | 10 | 3 | 2 to 8 | -0.14% | 3 of 10 | yardstick |
-| market | next session (side board) | trend, calm days | 10 | 3 | 2 to 8 | -0.14% | 3 of 10 | not yet: evidence 0.5 of the 20 needed (failed the past test) |
+| market | next 5 sessions (side board) | trend ranking | 2 | 2 | 0 to 2 | +0.11% | 6 of 7 | yardstick |
+| market | next 5 sessions (side board) | trend, calm days | 2 | 2 | 0 to 2 | +0.11% | 6 of 7 | not yet: evidence 2.3 of the 20 needed (failed the past test) |
+| market | next 5 sessions (side board) | about to report | 2 | 0 | 0 to 2 | -0.92% | 0 of 6 | not yet: evidence 0.5 of the 20 needed (failed the past test) |
+| market | next session (side board) | learner | 11 | 7 | 2 to 9 | +0.04% | 7 of 11 | not yet: evidence 3.8 of the 20 needed (failed the past test) |
+| market | next session (side board) | trend ranking | 11 | 3 | 2 to 9 | -0.14% | 3 of 11 | yardstick |
+| market | next session (side board) | trend, calm days | 11 | 3 | 2 to 9 | -0.14% | 3 of 11 | not yet: evidence 0.5 of the 20 needed (failed the past test) |
 | book | next 21 sessions (official) | learner | 0 | | | | | nothing has come due yet |
 | book | next 21 sessions (official) | trend ranking | 0 | | | | | nothing has come due yet |
 | book | next 21 sessions (official) | trend, calm days | 0 | | | | | nothing has come due yet |
 | book | next 5 sessions (side board) | learner | 0 | | | | | nothing has come due yet |
-| book | next 5 sessions (side board) | trend ranking | 2 | 1 | 0 to 2 | +0.04% | 3 of 6 | yardstick |
-| book | next 5 sessions (side board) | trend, calm days | 2 | 1 | 0 to 2 | +0.04% | 3 of 6 | not yet: evidence 0.7 of the 20 needed (failed the past test) |
-| book | next session (side board) | learner | 10 | 5 | 2 to 8 | +0.11% | 5 of 10 | not yet: evidence 3.8 of the 20 needed (failed the past test) |
-| book | next session (side board) | trend ranking | 10 | 4 | 2 to 8 | -0.20% | 4 of 10 | yardstick |
-| book | next session (side board) | trend, calm days | 10 | 4 | 2 to 8 | -0.20% | 4 of 10 | not yet: evidence 1.5 of the 20 needed (failed the past test) |
+| book | next 5 sessions (side board) | trend ranking | 2 | 1 | 0 to 2 | +0.04% | 3 of 7 | yardstick |
+| book | next 5 sessions (side board) | trend, calm days | 2 | 1 | 0 to 2 | +0.04% | 3 of 7 | not yet: evidence 0.7 of the 20 needed (failed the past test) |
+| book | next session (side board) | learner | 11 | 6 | 2 to 9 | +0.13% | 6 of 11 | not yet: evidence 3.8 of the 20 needed (failed the past test) |
+| book | next session (side board) | trend ranking | 11 | 4 | 2 to 9 | -0.38% | 4 of 11 | yardstick |
+| book | next session (side board) | trend, calm days | 11 | 4 | 2 to 9 | -0.38% | 4 of 11 | not yet: evidence 1.5 of the 20 needed (failed the past test) |
 
-## The calls made after the close on 2026-12-10
+## The calls made after the close on 2026-12-11
 
 ### The next 21 sessions (official)
 
-- Patterns that stand out one at a time: **19** of the learner's. Luck alone usually gives about 9 and rarely more than 57. About what luck gives.
+- Patterns that stand out one at a time: **19** of the learner's. Luck alone usually gives about 9 and rarely more than 55. About what luck gives.
 - **The learner: no view.** The whole crowd of patterns is no better than luck here.
-- **The trend ranking**, market: favours most MRNA, MSI, EBAY, VTRS, TRV, AIZ, KO, TGT, VRSN, CPAY; avoids most BSX, PODD, EXE, APTV, CSGP, INTU, ROL, FIS, COO, PNR. **54% that favoured beats avoided**, 46% that it does not.
-  In the book: favours AAPL, AMZN, AMD; avoids ORCL, AVGO, NVDA. **51% that favoured beats avoided**, 49% that it does not.
-- **The trend on calm days**, market: favours most MRNA, MSI, EBAY, VTRS, TRV, AIZ, KO, TGT, VRSN, CPAY; avoids most BSX, PODD, EXE, APTV, CSGP, INTU, ROL, FIS, COO, PNR. **59% that favoured beats avoided**, 41% that it does not.
-  In the book: favours AAPL, AMZN, AMD; avoids ORCL, AVGO, NVDA. **49% that favoured beats avoided**, 51% that it does not.
-- **Busy month, quiet month**, market: favours most BIIB, AXON, CHTR, COIN, FSLR, REGN, AKAM, PANW, CSCO, FFIV; avoids most NVDA, AMD, WSM, IBM, PLTR, APP, ROST, DPZ, CMG, EBAY. **39% that favoured beats avoided**, 61% that it does not.
-- **Earnings surprise**, market: favours most CHTR, SKYD, DDOG, XYZ, CNC, OKTA, COIN, WY, CLX, MRNA; avoids most UBER, MGM, BA, MOS, SPG, MAA, REG, AXON, WYNN, GOOGL. **51% that favoured beats avoided**, 49% that it does not.
-- **Profitability**, market: favours most TPR, FICO, SNDK, RL, DPZ, VRSN, GWW, FAST, IDXX, INCY; avoids most WY, TSN, CPT, MRNA, KHC, KDP, HRL, OMC, INTC, FLEX. **49% that favoured beats avoided**, 51% that it does not.
+- **The trend ranking**, market: favours most MRNA, MSI, KO, TGT, AIZ, EBAY, TRV, VTRS, VRSN, BEN; avoids most BSX, PODD, EXE, APTV, CSGP, NKE, INTU, ROL, LVS, COO. **54% that favoured beats avoided**, 46% that it does not.
+  In the book: favours AAPL, AMD, AMZN; avoids ORCL, AVGO, NVDA. **51% that favoured beats avoided**, 49% that it does not.
+- **The trend on calm days**, market: favours most MRNA, MSI, KO, TGT, AIZ, EBAY, TRV, VTRS, VRSN, BEN; avoids most BSX, PODD, EXE, APTV, CSGP, NKE, INTU, ROL, LVS, COO. **59% that favoured beats avoided**, 41% that it does not.
+  In the book: favours AAPL, AMD, AMZN; avoids ORCL, AVGO, NVDA. **49% that favoured beats avoided**, 51% that it does not.
+- **Busy month, quiet month**, market: favours most BIIB, COIN, AXON, CHTR, NOW, SNDK, SMCI, CRM, AKAM, PANW; avoids most NVDA, AMD, WSM, DELL, APP, DPZ, META, ADI, ROST, BE. **39% that favoured beats avoided**, 61% that it does not.
+- **Earnings surprise**, market: favours most CHTR, SKYD, DDOG, OKTA, XYZ, CNC, COIN, WY, CLX, SMCI; avoids most UBER, MGM, BA, MOS, SPG, MAA, REG, AXON, WYNN, GOOGL. **51% that favoured beats avoided**, 49% that it does not.
+- **Profitability**, market: favours most TPR, FICO, SNDK, DPZ, VRSN, GWW, RL, FAST, INCY, DECK; avoids most WY, CPT, TSN, KHC, MRNA, F, KDP, BALL, HRL, OMC. **49% that favoured beats avoided**, 51% that it does not.
 
 ### The next 5 sessions (side board)
 
-- Patterns that stand out one at a time: **28** of the learner's. Luck alone usually gives about 8 and rarely more than 48. About what luck gives.
+- Patterns that stand out one at a time: **28** of the learner's. Luck alone usually gives about 8 and rarely more than 46. About what luck gives.
 - **The learner: no view.** The whole crowd of patterns is no better than luck here.
-- **The trend ranking**, market: favours most MRNA, MSI, EBAY, VTRS, TRV, AIZ, KO, TGT, VRSN, CPAY; avoids most BSX, PODD, EXE, APTV, CSGP, INTU, ROL, FIS, COO, PNR. **53% that favoured beats avoided**, 47% that it does not.
-  In the book: favours AAPL, AMZN, AMD; avoids ORCL, AVGO, NVDA. **52% that favoured beats avoided**, 48% that it does not.
-- **The trend on calm days**, market: favours most MRNA, MSI, EBAY, VTRS, TRV, AIZ, KO, TGT, VRSN, CPAY; avoids most BSX, PODD, EXE, APTV, CSGP, INTU, ROL, FIS, COO, PNR. **55% that favoured beats avoided**, 45% that it does not.
-  In the book: favours AAPL, AMZN, AMD; avoids ORCL, AVGO, NVDA. **51% that favoured beats avoided**, 49% that it does not.
-- **About to report**, market: favours most FDS, ACN, LEN, MU, JBL, FDX, DRI, CTAS, NKE, GIS; avoids most KR, MO, RSG, VZ, WM, T, CME, SJM, NVR, MKC. **53% that favoured beats avoided**, 47% that it does not.
+- **The trend ranking**, market: favours most MRNA, MSI, KO, TGT, AIZ, EBAY, TRV, VTRS, VRSN, BEN; avoids most BSX, PODD, EXE, APTV, CSGP, NKE, INTU, ROL, LVS, COO. **53% that favoured beats avoided**, 47% that it does not.
+  In the book: favours AAPL, AMD, AMZN; avoids ORCL, AVGO, NVDA. **52% that favoured beats avoided**, 48% that it does not.
+- **The trend on calm days**, market: favours most MRNA, MSI, KO, TGT, AIZ, EBAY, TRV, VTRS, VRSN, BEN; avoids most BSX, PODD, EXE, APTV, CSGP, NKE, INTU, ROL, LVS, COO. **55% that favoured beats avoided**, 45% that it does not.
+  In the book: favours AAPL, AMD, AMZN; avoids ORCL, AVGO, NVDA. **51% that favoured beats avoided**, 49% that it does not.
+- **About to report**, market: favours most FDX, LEN, FDS, ACN, PAYX, CTAS, MU, JBL, NKE, DRI; avoids most LVS, CMG, BKNG, WYNN, F, LULU, ABNB, GM, RL, ALGN. **53% that favoured beats avoided**, 47% that it does not.
 
 ### The next session (side board)
 
-- Patterns that stand out one at a time: **96** of the learner's. Luck alone usually gives about 8 and rarely more than 52. More than luck: something real is in there.
-- **The learner**, market: favours most MRNA, PYPL, SWKS, DGX, AWK, V, TRV, ZBRA, EIX, ADBE; avoids most LLY, APP, CI, HUM, META, PCAR, COF, F, RF, AMT. **49% that favoured beats avoided**, 51% that it does not.
-  In the book: favours TSLA, AMD, NVDA; avoids META, GOOGL, AMZN. **50% that favoured beats avoided**, 50% that it does not.
-- **The trend ranking**, market: favours most MRNA, MSI, EBAY, VTRS, TRV, AIZ, KO, TGT, VRSN, CPAY; avoids most BSX, PODD, EXE, APTV, CSGP, INTU, ROL, FIS, COO, PNR. **48% that favoured beats avoided**, 52% that it does not.
-  In the book: favours AAPL, AMZN, AMD; avoids ORCL, AVGO, NVDA. **51% that favoured beats avoided**, 49% that it does not.
-- **The trend on calm days**, market: favours most MRNA, MSI, EBAY, VTRS, TRV, AIZ, KO, TGT, VRSN, CPAY; avoids most BSX, PODD, EXE, APTV, CSGP, INTU, ROL, FIS, COO, PNR. **51% that favoured beats avoided**, 49% that it does not.
-  In the book: favours AAPL, AMZN, AMD; avoids ORCL, AVGO, NVDA. **53% that favoured beats avoided**, 47% that it does not.
+- Patterns that stand out one at a time: **99** of the learner's. Luck alone usually gives about 8 and rarely more than 58. More than luck: something real is in there.
+- **The learner**, market: favours most PYPL, MRNA, SWKS, TRV, V, DGX, DELL, ADBE, LULU, TSLA; avoids most COF, APP, CI, LLY, HUM, WY, META, PCAR, RF, APTV. **49% that favoured beats avoided**, 51% that it does not.
+  In the book: favours TSLA, AMD, ORCL; avoids META, AVGO, GOOGL. **51% that favoured beats avoided**, 49% that it does not.
+- **The trend ranking**, market: favours most MRNA, MSI, KO, TGT, AIZ, EBAY, TRV, VTRS, VRSN, BEN; avoids most BSX, PODD, EXE, APTV, CSGP, NKE, INTU, ROL, LVS, COO. **47% that favoured beats avoided**, 53% that it does not.
+  In the book: favours AAPL, AMD, AMZN; avoids ORCL, AVGO, NVDA. **50% that favoured beats avoided**, 50% that it does not.
+- **The trend on calm days**, market: favours most MRNA, MSI, KO, TGT, AIZ, EBAY, TRV, VTRS, VRSN, BEN; avoids most BSX, PODD, EXE, APTV, CSGP, NKE, INTU, ROL, LVS, COO. **50% that favoured beats avoided**, 50% that it does not.
+  In the book: favours AAPL, AMD, AMZN; avoids ORCL, AVGO, NVDA. **53% that favoured beats avoided**, 47% that it does not.
 - What the learner leans on most:
-  - overnight return over 5 sessions: lower is better (strength 4.0)
-  - sensitivity to small US stocks times its move over 63 sessions: lower is better (strength 2.6)
-  - sensitivity to small US stocks times its move over 21 sessions: lower is better (strength 2.1)
-  - sensitivity to small US stocks times its move over 126 sessions: lower is better (strength 2.2)
-  - overnight return over 10 sessions: lower is better (strength 2.5)
-  - overnight return over 63 sessions, leaving out the latest 21: lower is better (strength 2.0)
+  - overnight return over 5 sessions: lower is better (strength 3.8)
+  - sensitivity to small US stocks times its move over 21 sessions: lower is better (strength 2.2)
+  - sensitivity to small US stocks times its move over 63 sessions: lower is better (strength 2.7)
   - where it closes in the day's range, average of 10 sessions: higher is better (strength 2.9)
-  - sensitivity to emerging-market stocks times its move over 21 sessions: higher is better (strength 0.5)
+  - overnight return over 252 sessions: lower is better (strength 1.3)
+  - overnight return over 63 sessions, leaving out the latest 21: lower is better (strength 2.0)
+  - sensitivity to energy stocks times its move over 63 sessions: lower is better (strength 0.2)
+  - overnight return over 252 sessions, leaving out the latest 5: lower is better (strength 1.1)
 
 ## The chance that each of the bot's stocks beats the typical stock
 
@@ -123,15 +123,15 @@ New days confirm or contradict the past. Only calls that do not overlap are coun
 
 | Stock | 21: trend ranking | 21: trend, calm days | 5: trend ranking | 5: trend, calm days | 1: learner | 1: trend ranking | 1: trend, calm days |
 |---|---|---|---|---|---|---|---|
-| AAPL | 50.1% | 51.0% | 50.4% | 50.1% | 50.2% | 50.8% | 50.7% |
-| AMD | 50.1% | 51.0% | 50.4% | 50.1% | 50.0% | 50.8% | 50.7% |
-| AMZN | 50.1% | 51.0% | 50.4% | 50.1% | 49.7% | 50.8% | 50.7% |
-| AVGO | 49.4% | 47.7% | 49.6% | 49.1% | 49.7% | 50.1% | 49.6% |
-| GOOGL | 50.4% | 50.5% | 49.9% | 49.4% | 50.3% | 49.7% | 49.6% |
+| AAPL | 50.7% | 53.1% | 51.1% | 52.7% | 50.0% | 49.5% | 50.6% |
+| AMD | 50.1% | 51.0% | 50.4% | 50.1% | 50.1% | 50.6% | 50.5% |
+| AMZN | 50.3% | 50.2% | 50.5% | 50.5% | 49.3% | 49.5% | 49.8% |
+| AVGO | 49.4% | 47.7% | 49.6% | 49.1% | 50.3% | 50.3% | 49.7% |
+| GOOGL | 50.4% | 50.5% | 49.9% | 49.4% | 49.7% | 49.8% | 49.6% |
 | META | 50.0% | 50.4% | 49.8% | 50.5% | 50.3% | 49.7% | 50.2% |
-| MSFT | 50.3% | 50.2% | 50.5% | 50.5% | 50.2% | 49.6% | 49.8% |
-| NVDA | 49.4% | 47.7% | 49.6% | 49.1% | 50.0% | 50.1% | 49.6% |
-| ORCL | 48.7% | 46.9% | 49.1% | 47.8% | 50.0% | 50.0% | 48.5% |
+| MSFT | 50.4% | 50.5% | 49.9% | 49.4% | 50.0% | 49.8% | 49.6% |
+| NVDA | 49.2% | 48.8% | 49.4% | 49.3% | 49.6% | 49.2% | 48.8% |
+| ORCL | 48.7% | 46.9% | 49.1% | 47.8% | 49.6% | 50.1% | 48.6% |
 | TSLA | 50.2% | 49.7% | 49.7% | 50.4% | 49.5% | 50.4% | 51.1% |
 
 ## Where the probabilities come from
@@ -151,33 +151,33 @@ Each starts from the entry's record on old days (above), pulled toward 50% and c
 | trend ranking | next 5 sessions (side board) | book | right in 52% of 369 calls | 1 of 2 | 52% |
 | trend, calm days | next 5 sessions (side board) | market | right in 55% of 133 calls | 2 of 2 | 55% |
 | trend, calm days | next 5 sessions (side board) | book | right in 51% of 133 calls | 1 of 2 | 51% |
-| about to report | next 5 sessions (side board) | market | right in 54% of 356 calls | 0 of 1 | 53% |
-| learner | next session (side board) | market | right in 47% of 117 calls | 6 of 10 | 49% |
-| learner | next session (side board) | book | right in 50% of 117 calls | 5 of 10 | 50% |
-| trend ranking | next session (side board) | market | right in 49% of 370 calls | 3 of 10 | 48% |
-| trend ranking | next session (side board) | book | right in 52% of 370 calls | 4 of 10 | 51% |
-| trend, calm days | next session (side board) | market | right in 53% of 134 calls | 3 of 10 | 51% |
-| trend, calm days | next session (side board) | book | right in 55% of 134 calls | 4 of 10 | 53% |
+| about to report | next 5 sessions (side board) | market | right in 54% of 356 calls | 0 of 2 | 53% |
+| learner | next session (side board) | market | right in 47% of 117 calls | 7 of 11 | 49% |
+| learner | next session (side board) | book | right in 50% of 117 calls | 6 of 11 | 51% |
+| trend ranking | next session (side board) | market | right in 49% of 370 calls | 3 of 11 | 47% |
+| trend ranking | next session (side board) | book | right in 52% of 370 calls | 4 of 11 | 50% |
+| trend, calm days | next session (side board) | market | right in 53% of 134 calls | 3 of 11 | 50% |
+| trend, calm days | next session (side board) | book | right in 55% of 134 calls | 4 of 11 | 53% |
 
 ## Were the probabilities honest?
 
-**Calls**: 89 scored, Brier score 0.2517 against a coin's 0.2500.
+**Calls**: 100 scored, Brier score 0.2532 against a coin's 0.2500.
 
 | Stated chance | How many | Came true |
 |---|---|---|
-| under 48% | 3 | 100% |
-| 48 to 50% | 19 | 37% |
-| 50 to 52% | 33 | 45% |
-| 52 to 55% | 30 | 53% |
-| over 55% | 4 | 50% |
+| under 48% | 4 | 75% |
+| 48 to 50% | 21 | 38% |
+| 50 to 52% | 37 | 43% |
+| 52 to 55% | 33 | 48% |
+| over 55% | 5 | 40% |
 
-**Stocks**: 420 scored, Brier score 0.2498 against a coin's 0.2500.
+**Stocks**: 470 scored, Brier score 0.2500 against a coin's 0.2500.
 
 | Stated chance | How many | Came true |
 |---|---|---|
-| under 48% | 8 | 38% |
-| 48 to 50% | 232 | 48% |
-| 50 to 52% | 179 | 52% |
+| under 48% | 9 | 44% |
+| 48 to 50% | 256 | 52% |
+| 50 to 52% | 204 | 55% |
 | 52 to 55% | 1 | 0% |
 
 
@@ -185,6 +185,17 @@ Each starts from the entry's record on old days (above), pulled toward 50% and c
 
 | Call made | Came due | Horizon | Board | Who | Favoured | Avoided | Result |
 |---|---|---|---|---|---|---|---|
+| 2026-12-10 | 2026-12-11 | next session (side board) | market | trend, calm days | -0.41% | -0.22% | wrong |
+| 2026-12-10 | 2026-12-11 | next session (side board) | market | learner | +0.10% | -0.44% | right |
+| 2026-12-10 | 2026-12-11 | next session (side board) | market | trend ranking | -0.41% | -0.22% | wrong |
+| 2026-12-10 | 2026-12-11 | next session (side board) | book | trend, calm days | +0.87% | +3.09% | wrong |
+| 2026-12-10 | 2026-12-11 | next session (side board) | book | learner | +1.87% | +1.46% | right |
+| 2026-12-10 | 2026-12-11 | next session (side board) | book | trend ranking | +0.87% | +3.09% | wrong |
+| 2026-12-04 | 2026-12-11 | next 5 sessions (side board) | market | trend, calm days | -4.62% | -2.73% | wrong |
+| 2026-12-04 | 2026-12-11 | next 5 sessions (side board) | market | about to report | -4.23% | -2.49% | wrong |
+| 2026-12-04 | 2026-12-11 | next 5 sessions (side board) | market | trend ranking | -4.62% | -2.73% | wrong |
+| 2026-12-04 | 2026-12-11 | next 5 sessions (side board) | book | trend, calm days | -2.69% | +5.21% | wrong |
+| 2026-12-04 | 2026-12-11 | next 5 sessions (side board) | book | trend ranking | -2.69% | +5.21% | wrong |
 | 2026-12-09 | 2026-12-10 | next session (side board) | market | trend, calm days | -2.03% | -1.52% | wrong |
 | 2026-12-09 | 2026-12-10 | next session (side board) | market | learner | -2.03% | -1.72% | wrong |
 | 2026-12-09 | 2026-12-10 | next session (side board) | market | trend ranking | -2.03% | -1.52% | wrong |
@@ -214,14 +225,3 @@ Each starts from the entry's record on old days (above), pulled toward 50% and c
 | 2026-12-04 | 2026-12-07 | next session (side board) | book | trend, calm days | +0.08% | +0.82% | wrong |
 | 2026-12-04 | 2026-12-07 | next session (side board) | book | learner | +0.40% | +0.73% | wrong |
 | 2026-12-04 | 2026-12-07 | next session (side board) | book | trend ranking | +0.08% | +0.82% | wrong |
-| 2026-11-30 | 2026-12-07 | next 5 sessions (side board) | market | trend, calm days | -0.15% | -2.00% | right |
-| 2026-11-30 | 2026-12-07 | next 5 sessions (side board) | market | about to report | -2.18% | -0.24% | wrong |
-| 2026-11-30 | 2026-12-07 | next 5 sessions (side board) | market | trend ranking | -0.15% | -2.00% | right |
-| 2026-11-30 | 2026-12-07 | next 5 sessions (side board) | book | trend, calm days | -1.78% | -12.78% | right |
-| 2026-11-30 | 2026-12-07 | next 5 sessions (side board) | book | trend ranking | -1.78% | -12.78% | right |
-| 2026-12-03 | 2026-12-04 | next session (side board) | market | trend, calm days | -0.04% | -0.59% | right |
-| 2026-12-03 | 2026-12-04 | next session (side board) | market | learner | -0.29% | -0.43% | right |
-| 2026-12-03 | 2026-12-04 | next session (side board) | market | trend ranking | -0.04% | -0.59% | right |
-| 2026-12-03 | 2026-12-04 | next session (side board) | book | trend, calm days | -1.13% | -2.70% | right |
-| 2026-12-03 | 2026-12-04 | next session (side board) | book | learner | -2.14% | -1.87% | wrong |
-| 2026-12-03 | 2026-12-04 | next session (side board) | book | trend ranking | -1.13% | -2.70% | right |
